@@ -1,0 +1,30 @@
+name = "sermon-gate"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# The R2 bucket holding the sermons, feed template and cover art.
+# The bucket must be PRIVATE (r2.dev public access disabled) - the Worker is
+# the only way in.
+[[r2_buckets]]
+binding = "SERMONS"
+bucket_name = "my-church-sermons"
+
+# Members are stored as a JSON object under one KV key.
+# Update it with:  npx wrangler kv key put --binding MEMBERS members '<json>'
+[[kv_namespaces]]
+binding = "MEMBERS"
+id = "574cb22b43a94b9a80d8d8eb235f3fb0"
+
+[vars]
+# Public base URL of the Worker. Used to rewrite enclosure + link URLs in the
+# feed so every URL points back through the gate.
+PUBLIC_BASE = "https://sermon-gate.YOUR-SUBDOMAIN.workers.dev"
+
+# Secret (set with `npx wrangler secret put FEED_SECRET`)
+# FEED_SECRET = "a long random string"
+
+# Optional: shared secret that also opens the admin endpoints.
+# ADMIN_SECRET = "another long random string"
+
+[observability]
+enabled = true

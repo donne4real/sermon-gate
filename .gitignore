@@ -1,0 +1,22 @@
+# Local / secret files
+node_modules/
+.members.json
+.dev.vars
+.env
+.env.*
+.wrangler/
+
+# Wrangler's local build state. If this folder is inside OneDrive, exclude
+# .wrangler and node_modules from the OneDrive sync as well - a cloud sync
+# client can lock files while wrangler is reading them.
+
+# Cloudflare build output
+dist/
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# The copy of the live feed used by the tests is committed on purpose -
+# it keeps the tests honest about the real document shape.
+# test/feed.xml
