@@ -1,0 +1,34 @@
+# Local / secret files
+node_modules/
+.members.json
+# Our local copy of the secrets. Cloudflare never shows these again, so this
+# file is the only way "node members.mjs link" can print the member URL.
+# Keep it out of git AND out of any cloud sync.
+.secrets.local.json
+.dev.vars
+.env
+.env.*
+.wrangler/
+
+# Wrangler's local build state. If this folder is inside OneDrive, exclude
+# .wrangler and node_modules from the OneDrive sync as well - a cloud sync
+# client can lock files while wrangler is reading them.
+
+# Cloudflare build output
+dist/
+
+# Python bytecode from the browser tests
+__pycache__/
+*.pyc
+
+# Dated snapshots of the project (backup-YYYYMMDD-HHMMSS). They stay on disk
+# as a safety net, but git is the history now, so they are not tracked.
+backup-*/
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# The copy of the live feed used by the tests is committed on purpose -
+# it keeps the tests honest about the real document shape.
+# test/feed.xml

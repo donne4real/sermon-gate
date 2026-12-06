@@ -1,0 +1,18 @@
+{
+  "name": "sermons-feed",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Members-only access control for the Winners Richmond sermon feed",
+  "type": "module",
+  "scripts": {
+    "setup": "node setup.mjs",
+    "deploy": "wrangler deploy",
+    "test": "node test/run.mjs",
+    "test:browser": "python3 test/browser.py",
+    "members": "node members.mjs",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

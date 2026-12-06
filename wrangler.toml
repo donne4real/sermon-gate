@@ -1,0 +1,27 @@
+name = "sermons"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# The R2 bucket holding the sermons, feed template and cover art.
+# The bucket is PRIVATE - the Worker is the only way in.
+[[r2_buckets]]
+binding = "SERMONS"
+bucket_name = "my-church-sermons"
+
+# Members are stored as a JSON object under one KV key.
+# Update it with:  npx wrangler kv key put --binding MEMBERS members '<json>'
+[[kv_namespaces]]
+binding = "MEMBERS"
+id = "574cb22b43a94b9a80d8d8eb235f3fb0"
+
+[vars]
+# Public base URL of the Worker. Used to rewrite the enclosure and link URLs
+# in the feed so every URL points back through the gate.
+PUBLIC_BASE = "https://sermons.winnersrva.org"
+
+# false because you have a custom domain. This stops the raw workers.dev
+# hostname from being a second door into the feed.
+workers_dev = false
+
+[observability]
+enabled = true
