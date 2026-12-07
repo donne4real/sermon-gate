@@ -384,6 +384,14 @@ let enclosureUrl = "";
       players.every((t) => /controlslist\s*=\s*["']?nodownload/i.test(t)),
     "a player is missing controlslist=nodownload");
   check("the feed link is still offered", /\/feed\.xml/i.test(page));
+
+  // A title with an ampersand is stored in the feed as "Praise &amp; Worship".
+  // The page must show "Praise & Worship" - not the raw entity, and not a
+  // double-encoded "&amp;amp;" that renders as "&amp;".
+  check("a title with an ampersand is decoded, not double-escaped",
+    /<h2[^>]*>\s*Praise &amp; Worship\s*<\/h2>/i.test(page) &&
+    !/&amp;amp;/.test(page),
+    "the page shows the raw XML entity");
 }
 
 // --- cover art -----------------------------------------------------------

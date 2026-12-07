@@ -429,6 +429,42 @@ function escapeHtml(s) {
   );
 }
 
+/**
+ * Decode the XML entities inside a feed's text nodes.
+ *
+ * The feed template is XML, so a title with an ampersand is stored as
+ * "Praise &amp; Worship". Reading that raw text and then escaping it for
+ * HTML double-encodes it, and the reader sees "Praise &amp; Worship" on the
+ * page. Decode the XML first, escape for HTML after.
+ */
+function decodeXmlEntities(s) {
+  return String(s).replace(
+    /&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos);/g,
+    (m, ent) => {
+      switch (ent) {
+        case "amp":
+          return "&";
+        case "lt":
+          return "<";
+        case "gt":
+          return ">";
+        case "quot":
+          return '"';
+        case "apos":
+          return "'";
+        default: {
+          const code =
+            ent[1] === "x" ? parseInt(ent.slice(2), 16) : parseInt(ent.slice(1), 10);
+          // Ignore anything that is not a valid code point.
+          if (!Number.isFinite(code) || code < 0 || code > 0x10ffff) return m;
+          if (code >= 0xd800 && code <= 0xdfff) return m;
+          return String.fromCodePoint(code);
+        }
+      }
+    }
+  );
+}
+
 /* ------------------------------------------------------ browsable archive */
 
 /**
@@ -446,9 +482,9 @@ function parseEpisodes(template) {
       const t = body.match(new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">"));
       return t ? t[1].trim() : "";
     };
-    const title = pick("title");
-    const pubDate = pick("pubDate");
-    const desc = pick("description");
+    const title = decodeXmlEntities(pick("title"));
+    const pubDate = decodeXmlEntities(pick("pubDate"));
+    const desc = decodeXmlEntities(pick("description"));
     const dur = (body.match(/<itunes:duration>([^<]*)<\/itunes:duration>/) || [])[1] || "";
     const enc = body.match(/<enclosure\b[^>]*url="([^"]*)"/);
     if (!enc) continue;
