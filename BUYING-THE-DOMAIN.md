@@ -2,6 +2,13 @@
 
 Prepared 23 November 2026. Everything below is verified, not assumed.
 
+> **This is done.** `winnersrva.org` was bought on 23 November 2026, the zone
+> was added to Cloudflare, and `sermons.winnersrva.org` is attached to the
+> `sermons` Worker as a custom domain. It is live and working.
+>
+> The guide is kept for the record, and for the day somebody wants another
+> domain. The steps still hold — but you do not need to run them again.
+
 ---
 
 ## 1. Is the domain available? Yes — all three
@@ -200,10 +207,15 @@ Worker rewrites those to `PUBLIC_BASE` when it serves the feed — so this
 step is only about the two files themselves:
 
 ```powershell
-curl -o feed.xml https://pub-e0671bc100674681b486cc94de5cf8bf.r2.dev/feed.xml
-npx wrangler r2 object put my-church-sermons/feed.xml --file feed.xml
-npx wrangler r2 object put my-church-sermons/cover.jpg --file C:\sermon-podcast\cover.jpg
+# Build the feed from the MP3s, then upload it and the cover art
+cd C:\sermon-podcast
+python scripts\build_feed.py --audio-dir .\audio --output-dir .\build ...
+rclone copy .\build r2:my-church-sermons --metadata
 ```
+
+> **Do not `curl` the feed from the bucket.** The public development URL is
+> closed and answers `401`, so a download from it saves an error page rather
+> than the feed.
 
 ### Step 5 — Close the public door (do this FIRST, before sharing anything)
 
@@ -215,13 +227,12 @@ Then verify:
 # On Windows PowerShell use curl.exe - plain `curl` is an alias for
 # Invoke-WebRequest and does not understand -o / -w.
 curl.exe -s -o NUL -w "%{http_code}`n" https://pub-e0671bc100674681b486cc94de5cf8bf.r2.dev/feed.xml
-# must be 403 or 404 — NOT 200
+# must be 401, 403 or 404 - NOT 200
 ```
 
-**Right now this is still open.** I checked on 23 Nov 2026: the public feed
-returns `200` and every audio file downloads directly from R2 with no key.
-The Worker gate refuses correctly (403), but the back door is open, so the
-gate protects nothing until you disable the public URL.
+**Status: this is DONE.** The public URL now answers `401` and serves no feed
+content, so the back door is shut. It was still open on 23 Nov 2026 — the
+warning below is kept as history.
 
 ### Step 6 — Add members and get the one link
 

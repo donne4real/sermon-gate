@@ -2,6 +2,36 @@
 
 A plain-English map of the subdomain rename, prepared 23 November 2026.
 
+> **Update, 7 December 2026.** Three things changed since the last note.
+>
+> **1. The 6 December sermon is published.** The feed has **122** episodes
+> (it had 121). The audio was uploaded to R2 and the feed was rebuilt — no
+> Worker deploy was needed, because the Worker reads `feed.xml` from R2 on
+> every request. Verified live: the episode streams, a partial request
+> answers 206, a range past the end answers 416, and the archive page shows
+> 122 cards.
+>
+> **2. The archive page was showing raw XML entities.** A title with an
+> ampersand is stored in the feed as `Praise &amp; Worship`. The archive
+> page read that raw text and then escaped it for HTML, so members saw
+> `Praise &amp; Worship` on the page — the entity, as literal text. Three
+> episodes were affected. Fixed by decoding the XML entities before the HTML
+> escape, with a regression check that fails without the fix.
+>
+> **3. Preview URLs are now disabled** (`preview_urls = false`). They are
+> public random addresses that bypass the custom domain, and a members-only
+> gate has no use for them.
+>
+> Also worth knowing: the project is now a **git repository** (since
+> 5 December), and `update.ps1` can no longer find an update package —
+> the last one was archived because it sat inside the live project, where
+> the updater could have deployed old code over the new. Deploy changes
+> directly from the project folder instead:
+> `npx wrangler deploy` then `node finish.mjs`.
+>
+> The rest of this document is kept as it was written on 23 November;
+> treat the warnings as history.
+
 > **Update, 5 December 2026 — the bypass described below is closed.** The R2
 > public development URL now answers `401` and serves no feed content, and the
 > raw `workers.dev` hostname answers `404`. The Worker is also in per-member
