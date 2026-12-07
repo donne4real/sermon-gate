@@ -21,7 +21,15 @@ PUBLIC_BASE = "https://sermons.winnersrva.org"
 
 # false because you have a custom domain. This stops the raw workers.dev
 # hostname from being a second door into the feed.
+#
+# NOTE: wrangler does not actually close the hostname when this flag is
+# set - the hostname keeps answering until finish.mjs closes it through
+# the Cloudflare API. The flag is still right to have here.
 workers_dev = false
+
+# Preview URLs are public, random addresses that bypass the custom domain.
+# There is no reason for them to exist on a members-only gate.
+preview_urls = false
 
 [observability]
 enabled = true
